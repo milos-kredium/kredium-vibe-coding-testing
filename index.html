@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kredium.io — Sell Your Project Faster With Interactive 3D Maps</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Space Grotesk', 'sans-serif'] },
+          colors: {
+            kd: '#241c15',
+            kg: '#1c604a',
+            kgl: '#d9f2e4',
+            kgm: '#2f926d',
+            kdb: '#0b231c',
+            kfooter: '#123328',
+            kgray: '#f7f7f7',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    *, *::before, *::after { font-family: 'Space Grotesk', sans-serif; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    /* ─── Scroll animations ─── */
+    [data-a] {
+      opacity: 0;
+      transition: opacity .75s cubic-bezier(.16,1,.3,1), transform .75s cubic-bezier(.16,1,.3,1);
+    }
+    [data-a="up"]    { transform: translateY(48px); }
+    [data-a="left"]  { transform: translateX(-48px); }
+    [data-a="right"] { transform: translateX(48px); }
+    [data-a="scale"] { transform: scale(.9); }
+    [data-a="fade"]  { transform: none; }
+    [data-a].vis     { opacity: 1; transform: none; }
+    [data-d="1"]  { transition-delay: .1s; }
+    [data-d="2"]  { transition-delay: .2s; }
+    [data-d="3"]  { transition-delay: .3s; }
+    [data-d="4"]  { transition-delay: .4s; }
+    [data-d="5"]  { transition-delay: .5s; }
+    [data-d="6"]  { transition-delay: .6s; }
+
+    /* ─── Gradient texts ─── */
+    .hero-grad {
+      background: linear-gradient(267.2deg, #241c15 10%, #2f926d 38%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .steps-grad {
+      background: linear-gradient(90deg, #2f926d 0%, #ffffff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    /* ─── Hero bg glow ─── */
+    .hero-glow {
+      background: radial-gradient(ellipse 70% 40% at 50% -5%, rgba(47,146,109,.12) 0%, transparent 65%);
+    }
+
+    /* ─── Header ─── */
+    #hdr { transition: box-shadow .3s ease; }
+    #hdr.scrolled { box-shadow: 0 1px 24px rgba(0,0,0,.08); }
+
+    /* ─── Buttons ─── */
+    .btn-g  { transition: background .2s, transform .2s, box-shadow .2s; }
+    .btn-g:hover  { background: #155239 !important; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(28,96,74,.3); }
+    .btn-o  { transition: background .2s, transform .2s; }
+    .btn-o:hover  { background: rgba(209,242,228,.15); transform: translateY(-1px); }
+    .btn-tl { transition: background .2s, transform .2s; }
+    .btn-tl:hover { background: #e8f8ef; transform: translateY(-1px); }
+
+    /* ─── Feature bar item ─── */
+    .feat-item { transition: background .2s; }
+    .feat-item:hover { background: #f0f0f0; }
+
+    /* ─── Chip tabs ─── */
+    .chip { transition: background .2s, color .2s, border-color .2s; }
+    .chip.on { background: #d9f2e4; color: #1c604a; border-color: #87ceaf; }
+
+    /* ─── Scroll chips ─── */
+    .chips-row { overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none; }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    /* ─── Accordion ─── */
+    .acc-body { max-height: 0; overflow: hidden; transition: max-height .4s cubic-bezier(.16,1,.3,1); }
+    .acc-item.open .acc-body { max-height: 220px; }
+    .acc-icon { transition: transform .3s ease; flex-shrink: 0; }
+    .acc-item.open .acc-icon { transform: rotate(45deg); }
+    .acc-item { border-left: 2px solid transparent; transition: border-color .3s; }
+    .acc-item.open { border-color: #2f926d; }
+
+    /* ─── FAQ ─── */
+    .faq-body { max-height: 0; overflow: hidden; transition: max-height .4s cubic-bezier(.16,1,.3,1); }
+    .faq-item.open .faq-body { max-height: 260px; }
+    .faq-icon { transition: transform .3s ease; flex-shrink: 0; }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+    /* ─── Cards hover ─── */
+    .card-hover { transition: transform .32s cubic-bezier(.16,1,.3,1), box-shadow .32s ease; }
+    .card-hover:hover { transform: translateY(-6px); box-shadow: 0 18px 54px rgba(0,0,0,.1); }
+
+    /* ─── Video placeholder ─── */
+    .vid-wrap { transition: background .25s; }
+    .vid-wrap:hover { background: #ececec !important; }
+    .play-btn { transition: transform .25s; }
+    .vid-wrap:hover .play-btn { transform: translate(-50%,-50%) scale(1.1); }
+
+    /* ─── Float ─── */
+    @keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    .float { animation: float-y 4s ease-in-out infinite; }
+
+    /* ─── Pulse dot ─── */
+    @keyframes pdot { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+    .pdot { animation: pdot 2s ease-in-out infinite; }
+
+    /* ─── Logo shimmer ─── */
+    @keyframes lshim { 0%,100% { opacity: .45; } 50% { opacity: .75; } }
+    .lshim { animation: lshim 3s ease-in-out infinite; }
+
+    /* ─── Steps glow ─── */
+    .sg1 { background: radial-gradient(ellipse, rgba(47,146,109,.28) 0%, transparent 70%); }
+    .sg2 { background: radial-gradient(ellipse, rgba(47,146,109,.16) 0%, transparent 70%); }
+
+    /* ─── Steps interactive cards ─── */
+    #steps-row { display: flex; gap: 16px; align-items: stretch; }
+    .step-sl {
+      background: white;
+      border: 1px solid #e5e5e5;
+      border-radius: 16px;
+      overflow: hidden;
+      height: 586px;
+      flex-shrink: 0;
+      position: relative;
+      transition: width .55s cubic-bezier(.16,1,.3,1), flex-basis .55s cubic-bezier(.16,1,.3,1);
+    }
+    .step-sl.is-off { cursor: pointer; }
+    .step-sl.is-off:hover { background: #fafafa; }
+    .step-sl.is-on  .v-open { display: flex !important; }
+    .step-sl.is-on  .v-shut { display: none  !important; }
+    .step-sl.is-off .v-open { display: none  !important; }
+    .step-sl.is-off .v-shut { display: flex  !important; }
+    @media (max-width: 767px) {
+      #steps-row { flex-direction: column; }
+      .step-sl { height: auto; width: 100% !important; flex-basis: auto !important; min-height: 0; cursor: default; border-radius: 16px; }
+      .step-sl .v-open { display: flex !important; flex-direction: column; }
+      .step-sl .v-shut { display: none  !important; }
+      .step-sl .v-open .step-media { min-height: 200px; margin: 0 0 0 0; border-radius: 12px; }
+    }
+
+    /* ─── Mobile menu ─── */
+    #mob-menu { max-height: 0; overflow: hidden; transition: max-height .4s cubic-bezier(.16,1,.3,1); }
+    #mob-menu.open { max-height: 380px; }
+
+    /* ─── Nav underline ─── */
+    .nav-l { position: relative; }
+    .nav-l::after { content:''; position:absolute; bottom:-1px; left:0; width:0; height:1px; background:#d9f2e4; transition:width .25s; }
+    .nav-l:hover::after { width:100%; }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #1c604a; border-radius: 4px; }
+
+    /* ─── Demo Modal ─── */
+    #demo-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(15, 20, 18, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    #demo-overlay.open { opacity: 1; pointer-events: all; }
+    #demo-modal {
+      background: #fff; border-radius: 16px;
+      width: 100%; max-width: 480px;
+      padding: 40px 36px 36px;
+      position: relative;
+      transform: translateY(20px) scale(0.97);
+      transition: transform .28s cubic-bezier(.16,1,.3,1);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+    }
+    #demo-overlay.open #demo-modal { transform: translateY(0) scale(1); }
+    #demo-modal .dm-label {
+      display: block; font-size: 13px; font-weight: 600;
+      color: #241c15; margin-bottom: 6px; letter-spacing: -0.2px;
+    }
+    #demo-modal .dm-input {
+      width: 100%; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 11px 14px; font-size: 15px; font-family: inherit;
+      color: #241c15; background: #fafafa; outline: none;
+      transition: border-color .18s;
+    }
+    #demo-modal .dm-input:focus { border-color: #1c604a; background: #fff; }
+    #demo-modal .dm-input::placeholder { color: #b5a99a; }
+    #demo-close {
+      position: absolute; top: 16px; right: 16px;
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: #f7f7f7; border: none; cursor: pointer;
+      color: #241c15; transition: background .15s;
+    }
+    #demo-close:hover { background: #e5e5e5; }
+  </style>
+</head>
+<body class="bg-white text-[#241c15] overflow-x-hidden">
+
+<!-- ══════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════ -->
+<header id="hdr" class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-[#e5e5e5]">
+  <div class="max-w-[1220px] mx-auto px-6 py-4 flex items-center justify-between gap-4">
+
+    <!-- Logo + tabs -->
+    <div class="flex items-center gap-5">
+      <a href="#" class="flex items-center gap-2.5 shrink-0">
+        <svg width="24" height="24" viewBox="0 0 26 26" fill="none">
+          <rect x="0"  y="0"  width="11" height="11" rx="2.5" fill="#2f926d"/>
+          <rect x="15" y="0"  width="11" height="11" rx="2.5" fill="#1c604a"/>
+          <rect x="0"  y="15" width="11" height="11" rx="2.5" fill="#1c604a"/>
+          <rect x="15" y="15" width="11" height="11" rx="2.5" fill="#2f926d"/>
+        </svg>
+        <span class="font-semibold text-[#241c15] text-[15px] tracking-[-0.3px]">Kredium.io</span>
+      </a>
+      <div class="hidden md:flex items-center gap-1 p-1 rounded-lg border border-[#e5e5e5]">
+        <button class="chip on px-4 py-1 rounded-md text-sm tracking-[-0.3px]" data-group="hdr">For Developers</button>
+        <button class="chip bg-white text-[#241c15] border border-transparent px-4 py-1 rounded-md text-sm tracking-[-0.3px]" data-group="hdr">For Brokers</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a href="#" class="btn-g hidden md:flex bg-[#1c604a] text-white px-4 py-2 rounded-lg text-sm font-semibold tracking-[-0.25px]">Book a demo</a>
+      <button id="mob-toggle" class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors" aria-label="Menu">
+        <svg width="20" height="20" fill="none" stroke="#241c15" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="5"  x2="17" y2="5"/>
+          <line x1="3" y1="10" x2="17" y2="10"/>
+          <line x1="3" y1="15" x2="17" y2="15"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mob-menu" class="md:hidden border-t border-[#e5e5e5] bg-white">
+    <div class="px-6 py-4 flex flex-col gap-3">
+      <div class="flex items-center gap-1 p-1 rounded-lg border border-[#e5e5e5] self-start">
+        <button class="chip on px-4 py-1 rounded-md text-sm tracking-[-0.3px]" data-group="mob">For Developers</button>
+        <button class="chip bg-white text-[#241c15] border border-transparent px-4 py-1 rounded-md text-sm tracking-[-0.3px]" data-group="mob">For Brokers</button>
+      </div>
+      <a href="#" class="btn-g bg-[#1c604a] text-white px-4 py-2.5 rounded-lg text-sm font-semibold text-center">Book a demo</a>
+    </div>
+  </div>
+</header>
+
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section class="hero-glow pt-[72px]">
+  <div class="max-w-[1220px] mx-auto px-6 pt-24 pb-16 flex flex-col items-center gap-14">
+
+    <!-- Title block -->
+    <div class="flex flex-col items-center gap-8 text-center max-w-[780px]" data-a="up">
+      <div class="flex flex-col items-center gap-1">
+        <h1 class="font-light text-[clamp(38px,5.2vw,60px)] leading-[1.14] tracking-[-0.5px] text-[#241c15]">Sell Your Project</h1>
+        <h1 class="hero-grad font-bold italic text-[clamp(38px,5.2vw,60px)] leading-[1.14] tracking-[-0.5px]">Faster With Interactive 3D Maps</h1>
+      </div>
+      <p class="text-[clamp(15px,1.6vw,18px)] leading-[1.65] text-[#241c15] tracking-[-0.4px] max-w-[560px]" data-a="up" data-d="1">
+        Let buyers explore buildings, views, availability, and payment plans in one place — while your sales team tracks progress in real time.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3" data-a="up" data-d="2">
+        <a href="#" class="btn-g bg-[#1c604a] text-white px-6 py-3 rounded-lg font-semibold text-base tracking-[-0.25px]">Book a demo</a>
+        <a href="#" class="btn-tl text-[#1c604a] px-6 py-3 rounded-lg font-semibold text-base tracking-[-0.25px]">View live demo &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Hero video area -->
+    <div class="w-full max-w-[1172px]" data-a="scale" data-d="3">
+      <div class="vid-wrap bg-[#f4f4f4] rounded-3xl overflow-hidden relative w-full" style="aspect-ratio:16/9; max-height:720px;">
+        <div class="play-btn absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-3 cursor-pointer">
+          <div class="w-16 h-16 md:w-[84px] md:h-[84px] bg-[#1c604a] rounded-full flex items-center justify-center shadow-2xl hover:bg-[#155239] transition-colors">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <span class="text-sm text-[#666] font-medium tracking-[-0.3px]">Watch the demo</span>
+        </div>
+        <div class="absolute top-3 left-3 w-28 h-28 bg-gradient-to-br from-[#d9f2e4] to-transparent rounded-2xl opacity-40 pointer-events-none"></div>
+        <div class="absolute bottom-3 right-3 w-40 h-24 bg-gradient-to-tl from-[#1c604a]/8 to-transparent rounded-2xl pointer-events-none"></div>
+      </div>
+    </div>
+
+    <!-- Feature bar -->
+    <div class="w-full max-w-[1172px]" data-a="up" data-d="4">
+      <p class="text-center text-[14px] text-black tracking-[-0.3px] mb-4">Include in every project</p>
+      <div class="grid grid-cols-3 md:grid-cols-6 border border-[#e5e5e5] rounded-xl overflow-hidden">
+
+        <div class="feat-item flex flex-col items-center gap-2 px-3 py-7 border-r border-b md:border-b-0 border-[#e5e5e5]">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+          <span class="text-[13px] text-black tracking-[-0.3px] text-center leading-tight">3D Master plan</span>
+        </div>
+
+        <div class="feat-item flex flex-col items-center gap-2 px-3 py-7 border-r border-b md:border-b-0 border-[#e5e5e5]">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="1.5" stroke-linecap="round">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <circle cx="4" cy="6" r="1.4" fill="#241c15" stroke="none"/><circle cx="4" cy="12" r="1.4" fill="#241c15" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="#241c15" stroke="none"/>
+          </svg>
+          <span class="text-[13px] text-black tracking-[-0.3px] text-center leading-tight">Unit Details</span>
+        </div>
+
+        <div class="feat-item flex flex-col items-center gap-2 px-3 py-7 border-r border-[#e5e5e5]">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/>
+          </svg>
+          <span class="text-[13px] text-black tracking-[-0.3px] text-center leading-tight">Floor Plans</span>
+        </div>
+
+        <div class="feat-item flex flex-col items-center gap-2 px-3 py-7 border-r border-[#e5e5e5]">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span class="text-[13px] text-black tracking-[-0.3px] text-center leading-tight">Availability</span>
+        </div>
+
+        <div class="feat-item flex flex-col items-center gap-2 px-3 py-7 border-r border-[#e5e5e5]">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>
+          </svg>
+          <span class="text-[13px] text-black tracking-[-0.3px] text-center leading-tight">Payment Plans</span>
+        </div>
+
+        <div class="feat-item flex flex-col items-center gap-2 px-3 py-7">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>
+            <path d="M12 7v2m0 0-4.76 7.24M12 9l4.76 7.24"/>
+            <line x1="7.5" y1="19" x2="16.5" y2="19"/>
+          </svg>
+          <span class="text-[13px] text-black tracking-[-0.3px] text-center leading-tight">Embed + Sync</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     EXPERIENCE & EXPLORATION
+══════════════════════════════════════════ -->
+<section class="py-24 md:py-[104px] px-6">
+  <div class="max-w-[1172px] mx-auto flex flex-col gap-8">
+
+    <!-- Header -->
+    <div class="flex flex-col gap-2.5" data-a="up">
+      <h2 class="text-[clamp(24px,2.8vw,36px)] font-semibold tracking-[-0.25px] text-[#241c15]">Experience &amp; Exploration</h2>
+      <p class="text-[15px] text-black tracking-[-0.4px]">Show the full project story — from masterplan to unit level details.</p>
+    </div>
+
+    <!-- Tab chips -->
+    <div class="chips-row" data-a="up" data-d="1">
+      <div class="flex gap-2 w-max pb-1">
+        <button class="chip on border border-[#87ceaf] px-4 py-1.5 rounded-lg text-[14px] tracking-[-0.3px]" data-group="exp">3D Modeling</button>
+        <button class="chip border border-[#dedede] bg-white text-[#241c15] px-4 py-1.5 rounded-lg text-[14px] tracking-[-0.3px]" data-group="exp">Interactive Floor Plans</button>
+        <button class="chip border border-[#f1f1f1] bg-white text-[#241c15] px-4 py-1.5 rounded-lg text-[14px] tracking-[-0.3px]" data-group="exp">Interactive Floor Plates</button>
+        <button class="chip border border-[#f1f1f1] bg-white text-[#241c15] px-4 py-1.5 rounded-lg text-[14px] tracking-[-0.3px]" data-group="exp">Balcony View</button>
+        <button class="chip border border-[#f1f1f1] bg-white text-[#241c15] px-4 py-1.5 rounded-lg text-[14px] tracking-[-0.3px]" data-group="exp">360&deg; Tours</button>
+        <button class="chip border border-[#f1f1f1] bg-white text-[#241c15] px-4 py-1.5 rounded-lg text-[14px] tracking-[-0.3px]" data-group="exp">Walkthroughs</button>
+        <button class="chip border border-[#f1f1f1] bg-white text-[#241c15] px-4 py-1.5 rounded-lg text-[14px] tracking-[-0.3px]" data-group="exp">Day / Night mode</button>
+      </div>
+    </div>
+
+    <!-- Content box -->
+    <div class="relative bg-[#f7f7f7] rounded-xl overflow-hidden min-h-[340px] md:h-[451px]" data-a="scale" data-d="2">
+      <!-- Background placeholder illustration -->
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <svg width="200" height="200" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="0.4" opacity="0.1">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <!-- Pause / play icon top-right -->
+      <button class="absolute top-4 right-4 md:top-5 md:right-5 w-11 h-11 bg-white rounded-full shadow-md flex items-center justify-center hover:shadow-lg transition-shadow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <rect x="6" y="4" width="4" height="16" fill="#1c604a"/><rect x="14" y="4" width="4" height="16" fill="#1c604a"/>
+        </svg>
+      </button>
+      <!-- Text overlay bottom-left -->
+      <div class="absolute bottom-5 left-6 md:bottom-10 md:left-10 flex flex-col gap-2 max-w-[500px]">
+        <h3 class="text-[clamp(18px,2.2vw,30px)] font-semibold tracking-[-0.25px] text-black">Explore the Masterplan in 3D</h3>
+        <p class="text-[14px] md:text-[17px] leading-relaxed text-[#241c15] tracking-[-0.4px] max-w-[380px]">Create custom 3D layouts of the project and surroundings.</p>
+      </div>
+      <!-- Book demo btn bottom-right -->
+      <a href="#" class="btn-g absolute bottom-5 right-4 md:bottom-10 md:right-8 bg-[#1c604a] text-white px-5 py-2.5 rounded-lg font-semibold text-sm tracking-[-0.25px]">Book a demo</a>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- divider -->
+<div class="max-w-[1172px] mx-auto px-6"><div class="h-px bg-[#e5e5e5]"></div></div>
+
+
+<!-- ══════════════════════════════════════════
+     LOCATION & LIFESTYLE — FOR BUYERS
+══════════════════════════════════════════ -->
+<section class="py-24 md:py-[104px] px-6">
+  <div class="max-w-[1172px] mx-auto flex flex-col md:flex-row gap-8 items-stretch">
+
+    <!-- Image side -->
+    <div class="flex-1 bg-[#f7f7f7] rounded-xl overflow-hidden min-h-[280px] md:min-h-[460px] relative" data-a="left">
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="0.5" opacity="0.12">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+          <circle cx="12" cy="9" r="2.5"/>
+        </svg>
+      </div>
+      <div class="absolute top-4 left-4 bg-white/80 backdrop-blur-sm px-3 py-1.5 rounded-full text-[12px] font-medium text-[#1c604a] border border-[#d9f2e4]">
+        Location Map
+      </div>
+      <!-- Landmark markers -->
+      <div class="absolute bottom-8 left-8 flex gap-2">
+        <div class="w-3 h-3 rounded-full bg-[#2f926d] pdot shadow-md"></div>
+        <div class="w-3 h-3 rounded-full bg-[#2f926d] pdot shadow-md" style="animation-delay:.6s"></div>
+        <div class="w-3 h-3 rounded-full bg-[#2f926d] pdot shadow-md" style="animation-delay:1.2s"></div>
+      </div>
+    </div>
+
+    <!-- Content side -->
+    <div class="flex-1 flex flex-col gap-8 py-6 md:py-8" data-a="right">
+      <div class="flex flex-col gap-4">
+        <span class="text-[#2f926d] text-[14px] tracking-[-0.3px]">For Buyers</span>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-[clamp(24px,2.8vw,36px)] font-semibold tracking-[-0.25px] text-[#241c15]">Location &amp; Lifestyle</h2>
+          <p class="text-[14px] text-black tracking-[-0.3px]">Help buyers understand what surrounds the project — without leaving the experience.</p>
+        </div>
+      </div>
+
+      <!-- Accordion -->
+      <div class="flex flex-col">
+        <div class="acc-item open pl-4">
+          <div class="py-3 flex flex-col gap-2.5">
+            <button class="flex items-center justify-between w-full acc-trig text-left">
+              <span class="font-semibold text-[15px] tracking-[-0.25px] text-[#241c15]">Nearby Surroundings</span>
+              <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <div class="acc-body">
+              <ul class="list-disc ml-5 text-[14px] leading-relaxed text-[#241c15] tracking-[-0.3px] pb-3">
+                <li>Showcase key landmarks, transit, and points of interest around the project.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="h-px bg-[#e5e5e5]"></div>
+        </div>
+
+        <div class="acc-item pl-4">
+          <div class="py-3 flex flex-col gap-2.5">
+            <button class="flex items-center justify-between w-full acc-trig text-left">
+              <span class="font-semibold text-[15px] tracking-[-0.25px] text-[#241c15]">Project Amenities</span>
+              <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <div class="acc-body">
+              <ul class="list-disc ml-5 text-[14px] leading-relaxed text-[#241c15] tracking-[-0.3px] pb-3">
+                <li>Present amenities clearly to support lifestyle-based decisions.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="h-px bg-[#e5e5e5]"></div>
+        </div>
+
+        <div class="acc-item pl-4">
+          <div class="py-3 flex flex-col gap-2.5">
+            <button class="flex items-center justify-between w-full acc-trig text-left">
+              <span class="font-semibold text-[15px] tracking-[-0.25px] text-[#241c15]">Neighborhood Insights</span>
+              <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <div class="acc-body">
+              <ul class="list-disc ml-5 text-[14px] leading-relaxed text-[#241c15] tracking-[-0.3px] pb-3">
+                <li>Show schools, hospitals, malls, and parks with rich data overlays.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="h-px bg-[#e5e5e5]"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- divider -->
+<div class="max-w-[1172px] mx-auto px-6"><div class="h-px bg-[#e5e5e5]"></div></div>
+
+
+<!-- ══════════════════════════════════════════
+     SALES & OPERATIONS — FOR SALES TEAMS
+══════════════════════════════════════════ -->
+<section class="py-24 md:py-[104px] px-6">
+  <div class="max-w-[1172px] mx-auto flex flex-col md:flex-row gap-8 items-stretch">
+
+    <!-- Content side (left on desktop) -->
+    <div class="flex-1 flex flex-col gap-8 py-6 md:py-8 order-2 md:order-1" data-a="left">
+      <div class="flex flex-col gap-4">
+        <span class="text-[#2f926d] text-[14px] tracking-[-0.3px]">For Sales Teams</span>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-[clamp(24px,2.8vw,36px)] font-semibold tracking-[-0.25px] text-[#241c15]">Sales &amp; Operations</h2>
+          <p class="text-[14px] text-black tracking-[-0.3px]">Decision-ready data and tools for sales teams and brokers.</p>
+        </div>
+      </div>
+
+      <!-- Accordion -->
+      <div class="flex flex-col">
+        <div class="acc-item open pl-4">
+          <div class="py-3 flex flex-col gap-2.5">
+            <button class="flex items-center justify-between w-full acc-trig text-left">
+              <span class="font-semibold text-[15px] tracking-[-0.25px] text-[#241c15]">Real-Time Unit Availability</span>
+              <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <div class="acc-body">
+              <ul class="list-disc ml-5 text-[14px] leading-relaxed text-[#241c15] tracking-[-0.3px] pb-3">
+                <li>Instantly see which units are available, reserved, or sold.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="h-px bg-[#e5e5e5]"></div>
+        </div>
+
+        <div class="acc-item pl-4">
+          <div class="py-3 flex flex-col gap-2.5">
+            <button class="flex items-center justify-between w-full acc-trig text-left">
+              <span class="font-semibold text-[15px] tracking-[-0.25px] text-[#241c15]">Mobile-Ready &amp; Embeddable</span>
+              <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <div class="acc-body">
+              <ul class="list-disc ml-5 text-[14px] leading-relaxed text-[#241c15] tracking-[-0.3px] pb-3">
+                <li>Deploy on any device or embed directly into your website with a single line of code.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="h-px bg-[#e5e5e5]"></div>
+        </div>
+
+        <div class="acc-item pl-4">
+          <div class="py-3 flex flex-col gap-2.5">
+            <button class="flex items-center justify-between w-full acc-trig text-left">
+              <span class="font-semibold text-[15px] tracking-[-0.25px] text-[#241c15]">CRM &amp; Backend Integration</span>
+              <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <div class="acc-body">
+              <ul class="list-disc ml-5 text-[14px] leading-relaxed text-[#241c15] tracking-[-0.3px] pb-3">
+                <li>Seamlessly connect with your existing CRM, ERP, or property management tools.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="h-px bg-[#e5e5e5]"></div>
+        </div>
+
+        <div class="acc-item pl-4">
+          <div class="py-3 flex flex-col gap-2.5">
+            <button class="flex items-center justify-between w-full acc-trig text-left">
+              <span class="font-semibold text-[15px] tracking-[-0.25px] text-[#241c15]">Sales Progress Tracking</span>
+              <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <div class="acc-body">
+              <ul class="list-disc ml-5 text-[14px] leading-relaxed text-[#241c15] tracking-[-0.3px] pb-3">
+                <li>Track deals, reservations, and conversions from a live dashboard.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="h-px bg-[#e5e5e5]"></div>
+        </div>
+
+        <div class="acc-item pl-4">
+          <div class="py-3 flex flex-col gap-2.5">
+            <button class="flex items-center justify-between w-full acc-trig text-left">
+              <span class="font-semibold text-[15px] tracking-[-0.25px] text-[#241c15]">Payment Plan</span>
+              <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <div class="acc-body">
+              <ul class="list-disc ml-5 text-[14px] leading-relaxed text-[#241c15] tracking-[-0.3px] pb-3">
+                <li>Display flexible payment structures directly within the unit explorer.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="h-px bg-[#e5e5e5]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image side -->
+    <div class="flex-1 bg-[#f7f7f7] rounded-xl overflow-hidden min-h-[280px] md:min-h-[460px] relative order-1 md:order-2" data-a="right">
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#241c15" stroke-width="0.5" opacity="0.12">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>
+        </svg>
+      </div>
+      <!-- Availability badges mockup -->
+      <div class="absolute top-5 right-5 flex flex-col gap-2">
+        <div class="bg-[#d9f2e4] text-[#1c604a] text-[11px] font-semibold px-2.5 py-1 rounded-full">Available</div>
+        <div class="bg-[#fff3cd] text-[#856404] text-[11px] font-semibold px-2.5 py-1 rounded-full">Reserved</div>
+        <div class="bg-[#f8d7da] text-[#842029] text-[11px] font-semibold px-2.5 py-1 rounded-full">Sold</div>
+      </div>
+      <div class="absolute bottom-4 right-4 flex gap-1.5 items-center">
+        <div class="w-2 h-2 rounded-full bg-[#2f926d] pdot"></div>
+        <span class="text-[11px] text-[#666] tracking-tight">Live</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     THE STEPS (dark section)
+══════════════════════════════════════════ -->
+<section class="bg-[#0b231c] py-24 md:py-[104px] px-6 overflow-hidden relative">
+  <!-- Glows -->
+  <div class="sg1 absolute -top-52 -left-52 w-[700px] h-[700px] rounded-full pointer-events-none"></div>
+  <div class="sg2 absolute -bottom-52 -right-52 w-[600px] h-[600px] rounded-full pointer-events-none"></div>
+
+  <div class="max-w-[1172px] mx-auto relative z-10 flex flex-col gap-6" data-a="up">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+      <h2 class="text-[clamp(28px,4vw,48px)] font-semibold text-white tracking-[-0.25px] leading-[1.17] max-w-[640px]">
+        The Steps We Take to Bring Your Project to
+        <span class="steps-grad italic"> Life in 3D</span>
+      </h2>
+      <p class="text-white/60 text-[14px] md:text-[16px] tracking-[-0.4px] shrink-0 whitespace-nowrap">A streamlined process from kickoff to go-live.</p>
+    </div>
+
+    <!-- ── Desktop: interactive expanding cards ── -->
+    <div id="steps-row" class="hidden md:flex">
+
+      <!-- ── Card 1 ── -->
+      <div class="step-sl is-on" data-step="0">
+        <!-- Open view -->
+        <div class="v-open w-full h-full flex gap-7 pl-12 pr-8 py-8">
+          <!-- Left content -->
+          <div class="flex flex-col justify-between h-full w-[338px] shrink-0">
+            <div class="flex flex-col gap-10">
+              <span class="text-[#2f926d] leading-none tracking-[-1px] font-semibold" style="font-size:56px">1</span>
+              <div class="flex flex-col gap-1.5">
+                <h3 class="text-[30px] font-semibold tracking-[-0.25px] text-[#333] leading-[1.3]">Turn blueprints into a live 3D experience</h3>
+                <p class="text-[18px] leading-[1.6] text-[#555] tracking-[-0.4px]">Send us your plans, renders, or even sketches on a napkin. We'll turn it all into an interactive 3D model that feels real.</p>
+              </div>
+            </div>
+            <a href="#" class="btn-g bg-[#1c604a] text-white px-5 py-3 rounded-lg font-semibold text-[16px] self-start tracking-[-0.25px]">Book a demo</a>
+          </div>
+          <!-- Right media -->
+          <div class="step-media flex-1 bg-[#f7f7f7] rounded-xl relative overflow-hidden">
+            <!-- Pause button -->
+            <button class="absolute top-4 right-4 w-11 h-11 bg-[#f0f0f0] hover:bg-white transition-colors rounded-full flex items-center justify-center shadow-sm z-10">
+              <svg width="14" height="14" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1" fill="#241c15"/><rect x="14" y="4" width="4" height="16" rx="1" fill="#241c15"/></svg>
+            </button>
+            <!-- Video icon center -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <svg width="72" height="60" viewBox="0 0 32 26" fill="#241c15" opacity="0.18">
+                <rect x="0" y="3" width="20" height="20" rx="3"/>
+                <path d="M22 8l10 5-10 5V8z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <!-- Closed view -->
+        <div class="v-shut flex-col justify-between w-full h-full pt-8 pb-4 px-[18px]" style="display:none">
+          <span class="text-[#333] leading-none tracking-[-1px] font-semibold" style="font-size:56px">1</span>
+          <div class="flex-1 flex items-center justify-center overflow-hidden py-4">
+            <span style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap" class="text-[18px] font-semibold text-[#333] tracking-[-0.4px]">Turn blueprints into a live 3D experience</span>
+          </div>
+          <div class="w-[50px] h-[50px] bg-[#241c15] rounded self-center shrink-0"></div>
+        </div>
+      </div>
+
+      <!-- ── Card 2 ── -->
+      <div class="step-sl is-off" data-step="1">
+        <!-- Open view -->
+        <div class="v-open w-full h-full flex gap-7 pl-12 pr-8 py-8" style="display:none">
+          <div class="flex flex-col justify-between h-full w-[338px] shrink-0">
+            <div class="flex flex-col gap-10">
+              <span class="text-[#2f926d] leading-none tracking-[-1px] font-semibold" style="font-size:56px">2</span>
+              <div class="flex flex-col gap-1.5">
+                <h3 class="text-[30px] font-semibold tracking-[-0.25px] text-[#333] leading-[1.3]">Load it up with everything buyers need</h3>
+                <p class="text-[18px] leading-[1.6] text-[#555] tracking-[-0.4px]">Add availability, floor plans, payment plans, amenities, and 360° views — all in one interactive experience.</p>
+              </div>
+            </div>
+            <a href="#" class="btn-g bg-[#1c604a] text-white px-5 py-3 rounded-lg font-semibold text-[16px] self-start tracking-[-0.25px]">Book a demo</a>
+          </div>
+          <div class="step-media flex-1 bg-[#f7f7f7] rounded-xl relative overflow-hidden">
+            <button class="absolute top-4 right-4 w-11 h-11 bg-[#f0f0f0] hover:bg-white transition-colors rounded-full flex items-center justify-center shadow-sm z-10">
+              <svg width="14" height="14" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1" fill="#241c15"/><rect x="14" y="4" width="4" height="16" rx="1" fill="#241c15"/></svg>
+            </button>
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <svg width="72" height="60" viewBox="0 0 32 26" fill="#241c15" opacity="0.18">
+                <rect x="0" y="3" width="20" height="20" rx="3"/><path d="M22 8l10 5-10 5V8z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <!-- Closed view -->
+        <div class="v-shut flex-col justify-between w-full h-full pt-8 pb-4 px-[18px]">
+          <span class="text-[#333] leading-none tracking-[-1px] font-semibold" style="font-size:56px">2</span>
+          <div class="flex-1 flex items-center justify-center overflow-hidden py-4">
+            <span style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap" class="text-[18px] font-semibold text-[#333] tracking-[-0.4px]">Load it up with everything buyers need</span>
+          </div>
+          <div class="w-[50px] h-[50px] bg-[#241c15] rounded self-center shrink-0"></div>
+        </div>
+      </div>
+
+      <!-- ── Card 3 ── -->
+      <div class="step-sl is-off" data-step="2">
+        <!-- Open view -->
+        <div class="v-open w-full h-full flex gap-7 pl-12 pr-8 py-8" style="display:none">
+          <div class="flex flex-col justify-between h-full w-[338px] shrink-0">
+            <div class="flex flex-col gap-10">
+              <span class="text-[#2f926d] leading-none tracking-[-1px] font-semibold" style="font-size:56px">3</span>
+              <div class="flex flex-col gap-1.5">
+                <h3 class="text-[30px] font-semibold tracking-[-0.25px] text-[#333] leading-[1.3]">Launch, share, and sell</h3>
+                <p class="text-[18px] leading-[1.6] text-[#555] tracking-[-0.4px]">Publish your project with a shareable link or embed it anywhere. Track buyer engagement and close deals faster.</p>
+              </div>
+            </div>
+            <a href="#" class="btn-g bg-[#1c604a] text-white px-5 py-3 rounded-lg font-semibold text-[16px] self-start tracking-[-0.25px]">Book a demo</a>
+          </div>
+          <div class="step-media flex-1 bg-[#f7f7f7] rounded-xl relative overflow-hidden">
+            <button class="absolute top-4 right-4 w-11 h-11 bg-[#f0f0f0] hover:bg-white transition-colors rounded-full flex items-center justify-center shadow-sm z-10">
+              <svg width="14" height="14" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1" fill="#241c15"/><rect x="14" y="4" width="4" height="16" rx="1" fill="#241c15"/></svg>
+            </button>
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <svg width="72" height="60" viewBox="0 0 32 26" fill="#241c15" opacity="0.18">
+                <rect x="0" y="3" width="20" height="20" rx="3"/><path d="M22 8l10 5-10 5V8z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <!-- Closed view -->
+        <div class="v-shut flex-col justify-between w-full h-full pt-8 pb-4 px-[18px]">
+          <span class="text-[#333] leading-none tracking-[-1px] font-semibold" style="font-size:56px">3</span>
+          <div class="flex-1 flex items-center justify-center overflow-hidden py-4">
+            <span style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap" class="text-[18px] font-semibold text-[#333] tracking-[-0.4px]">Launch, share, and sell</span>
+          </div>
+          <div class="w-[50px] h-[50px] bg-[#241c15] rounded self-center shrink-0"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Mobile: stacked cards ── -->
+    <div class="md:hidden flex flex-col gap-4">
+
+      <div class="bg-white rounded-2xl overflow-hidden border border-[#e5e5e5]">
+        <div class="flex flex-col p-8 gap-7">
+          <span class="text-[#2f926d] leading-none tracking-[-1px] font-semibold" style="font-size:48px">1</span>
+          <div class="flex flex-col gap-2">
+            <h3 class="text-[22px] font-semibold tracking-[-0.25px] text-[#333]">Turn blueprints into a live 3D experience</h3>
+            <p class="text-[15px] leading-relaxed text-[#555] tracking-[-0.3px]">Send us your plans, renders, or even sketches on a napkin. We'll turn it all into an interactive 3D model that feels real.</p>
+          </div>
+          <a href="#" class="btn-g bg-[#1c604a] text-white px-5 py-3 rounded-lg font-semibold text-sm self-start">Book a demo</a>
+        </div>
+        <div class="bg-[#f7f7f7] h-[180px] relative overflow-hidden">
+          <div class="absolute inset-0 flex items-center justify-center opacity-20">
+            <svg width="60" height="50" viewBox="0 0 32 26" fill="#241c15"><rect x="0" y="3" width="20" height="20" rx="3"/><path d="M22 8l10 5-10 5V8z"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl overflow-hidden border border-[#e5e5e5]">
+        <div class="flex flex-col p-8 gap-7">
+          <span class="text-[#999] leading-none tracking-[-1px] font-semibold" style="font-size:48px">2</span>
+          <div class="flex flex-col gap-2">
+            <h3 class="text-[22px] font-semibold tracking-[-0.25px] text-[#333]">Load it up with everything buyers need</h3>
+            <p class="text-[15px] leading-relaxed text-[#555] tracking-[-0.3px]">Add availability, floor plans, payment plans, amenities, and 360° views — all in one place.</p>
+          </div>
+        </div>
+        <div class="bg-[#f7f7f7] h-[140px] relative overflow-hidden">
+          <div class="absolute inset-0 flex items-center justify-center opacity-20">
+            <svg width="60" height="50" viewBox="0 0 32 26" fill="#241c15"><rect x="0" y="3" width="20" height="20" rx="3"/><path d="M22 8l10 5-10 5V8z"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl overflow-hidden border border-[#e5e5e5]">
+        <div class="flex flex-col p-8 gap-7">
+          <span class="text-[#999] leading-none tracking-[-1px] font-semibold" style="font-size:48px">3</span>
+          <div class="flex flex-col gap-2">
+            <h3 class="text-[22px] font-semibold tracking-[-0.25px] text-[#333]">Launch, share, and sell</h3>
+            <p class="text-[15px] leading-relaxed text-[#555] tracking-[-0.3px]">Publish your project with a shareable link or embed it anywhere. Track buyer engagement and close deals faster.</p>
+          </div>
+        </div>
+        <div class="bg-[#f7f7f7] h-[140px] relative overflow-hidden">
+          <div class="absolute inset-0 flex items-center justify-center opacity-20">
+            <svg width="60" height="50" viewBox="0 0 32 26" fill="#241c15"><rect x="0" y="3" width="20" height="20" rx="3"/><path d="M22 8l10 5-10 5V8z"/></svg>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     SEE HOW TEAMS USE IT
+══════════════════════════════════════════ -->
+<section class="flex flex-col gap-[64px] items-center justify-center px-[24px] py-[104px]" data-a="up">
+  <div class="flex flex-col gap-[32px] items-center w-full max-w-[1172px]">
+
+    <div class="flex flex-col gap-[32px] items-start w-full">
+
+      <!-- Title -->
+      <h2 class="font-semibold leading-[56px] text-[#241c15] text-[48px] tracking-[-0.25px] w-full" data-a="up">See how teams use it</h2>
+
+      <!-- Cards -->
+      <div class="flex flex-col md:flex-row gap-[28px] items-start w-full">
+
+        <!-- Card 1 -->
+        <div class="bg-[#f7f7f7] flex-[1_0_0] w-full md:w-auto h-[527px] overflow-clip relative rounded-[8px]" data-a="up" data-d="1">
+          <div class="absolute" style="left:calc(50% - 46px);top:calc(50% - 147px);width:104px;height:104px;">
+            <img alt="" class="block w-full h-full" src="https://www.figma.com/api/mcp/asset/0607113f-8079-499e-b4ea-0ae5a35d3873" />
+          </div>
+          <div class="absolute backdrop-blur-[2px] bg-[rgba(255,255,255,0.8)] bottom-[8px] flex flex-col h-[184px] items-start justify-center left-[8px] overflow-clip p-[16px] right-[8px] rounded-[8px]">
+            <div class="flex flex-col gap-[24px] items-start w-full">
+              <div class="flex flex-col gap-[4px] items-start w-full">
+                <p class="font-semibold leading-[28px] text-[#241c15] text-[20px] tracking-[-0.25px] w-full">Project 1</p>
+                <p class="font-normal leading-[24px] text-[#5c4c37] text-[16px] tracking-[-0.5px] w-full">High-rise masterplan + unit availability + payment plan + embed</p>
+              </div>
+              <button class="border border-[#1c604a] flex items-center justify-between px-[16px] py-[12px] rounded-[8px] w-full">
+                <span class="font-semibold leading-[24px] text-[#1c604a] text-[16px] tracking-[-0.25px]">Discover</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1c604a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-[#f7f7f7] flex-[1_0_0] w-full md:w-auto h-[527px] overflow-clip relative rounded-[8px]" data-a="up" data-d="2">
+          <div class="absolute" style="left:calc(50% - 52px);top:calc(50% - 147px);width:104px;height:104px;">
+            <img alt="" class="block w-full h-full" src="https://www.figma.com/api/mcp/asset/0607113f-8079-499e-b4ea-0ae5a35d3873" />
+          </div>
+          <div class="absolute backdrop-blur-[2px] bg-[rgba(255,255,255,0.8)] bottom-[8px] flex flex-col h-[184px] items-start justify-center left-[8px] overflow-clip p-[16px] right-[8px] rounded-[8px]">
+            <div class="flex flex-col gap-[24px] items-start w-full">
+              <div class="flex flex-col gap-[4px] items-start w-full">
+                <p class="font-semibold leading-[28px] text-[#241c15] text-[20px] tracking-[-0.25px] w-full">Project 2</p>
+                <p class="font-normal leading-[24px] text-[#5c4c37] text-[16px] tracking-[-0.5px] w-full">Townhouses + surroundings + amenities + 360 tours</p>
+              </div>
+              <button class="border border-[#1c604a] flex items-center justify-between px-[16px] py-[12px] rounded-[8px] w-full">
+                <span class="font-semibold leading-[24px] text-[#1c604a] text-[16px] tracking-[-0.25px]">Discover</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1c604a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- See more projects button -->
+    <button class="border border-[#1c604a] flex gap-[4px] items-center justify-center px-[16px] py-[12px] rounded-[8px]">
+      <span class="font-semibold leading-[24px] text-[#1c604a] text-[16px] tracking-[-0.25px]">See more projects</span>
+    </button>
+
+  </div>
+
+  <!-- Bank list -->
+  <div class="flex flex-col gap-[12px] items-start w-full max-w-[1172px]">
+    <p class="font-normal leading-[24px] text-[#241c15] text-[16px] tracking-[-0.5px]">Developers already using our interactive map</p>
+    <div class="bg-white border border-[#e5e5e5] flex flex-col md:flex-row items-center overflow-clip rounded-[4px] w-full">
+      <div class="border-[#e5e5e5] border-b md:border-b-0 md:border-r flex flex-[1_0_0] w-full md:w-auto flex-col items-center justify-center px-[8px] py-[32px]">
+        <img alt="" class="block" style="width:107px;height:61.5px;object-fit:contain;" src="https://www.figma.com/api/mcp/asset/dd58b6c7-9b46-4341-916c-5c5f24859a44" />
+      </div>
+      <div class="border-[#e5e5e5] border-b md:border-b-0 md:border-r flex flex-[1_0_0] w-full md:w-auto flex-col items-center justify-center px-[8px] py-[32px]">
+        <img alt="" class="block" style="width:175px;height:38.8px;object-fit:contain;" src="https://www.figma.com/api/mcp/asset/775f5b41-64e0-40c9-a62d-2dab6526dc31" />
+      </div>
+      <div class="border-[#e5e5e5] border-b md:border-b-0 md:border-r flex flex-[1_0_0] w-full md:w-auto flex-col items-center justify-center px-[8px] py-[32px]">
+        <img alt="" class="block" style="width:145px;height:40px;object-fit:contain;" src="https://www.figma.com/api/mcp/asset/d4b3e380-8cd3-4c97-a551-26ab1a8800c3" />
+      </div>
+      <div class="border-[#e5e5e5] border-b md:border-b-0 md:border-r flex flex-[1_0_0] w-full md:w-auto flex-col items-center justify-center px-[8px] py-[32px]">
+        <img alt="" class="block" style="width:161px;height:43.8px;object-fit:contain;" src="https://www.figma.com/api/mcp/asset/1df34423-30b6-47b6-bd57-d361288db4ce" />
+      </div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     WHY TEAMS CHOOSE KREDIUM
+══════════════════════════════════════════ -->
+<section class="flex flex-col items-center justify-center px-[24px] py-[104px]">
+  <div class="flex flex-col gap-[32px] items-start w-full max-w-[1172px] overflow-clip">
+
+    <!-- Title -->
+    <h2 class="font-semibold leading-[44px] text-[#241c15] text-[36px] tracking-[-0.25px] w-full" data-a="up">Why Teams Choose Kredium for Interactive Sales Maps</h2>
+
+    <!-- Row 1 -->
+    <div class="flex flex-col md:flex-row gap-[28px] items-start w-full md:h-[298px]" data-a="up">
+
+      <!-- Card A — wide (672px on desktop) -->
+      <div class="bg-[#f7f7f7] overflow-clip relative rounded-[8px] w-full md:w-[672px] h-[298px] shrink-0">
+        <img alt="" class="absolute" style="left:calc(50% + 254px);top:calc(50% + 62.5px);width:60px;height:60px;object-fit:contain;" src="https://www.figma.com/api/mcp/asset/1ebadb17-68a2-4be5-95eb-719f65f484eb" />
+        <div class="absolute flex flex-col items-start justify-center left-[24px] top-[23.5px] w-[calc(100%-48px)] md:w-[398px]">
+          <div class="flex flex-col gap-[8px] items-start w-full">
+            <p class="font-semibold leading-[32px] text-[#241c15] text-[24px] tracking-[-0.25px] w-full">End-to-end delivery</p>
+            <p class="font-normal leading-[28px] text-[#241c15] text-[18px] tracking-[-0.5px] w-full">From 3D masterplan and content setup to deployment and ongoing updates.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card B — flex -->
+      <div class="bg-[#f7f7f7] flex-[1_0_0] overflow-clip relative rounded-[8px] w-full h-[298px]">
+        <img alt="" class="absolute" style="right:24px;bottom:26px;width:60px;height:60px;object-fit:contain;" src="https://www.figma.com/api/mcp/asset/1ebadb17-68a2-4be5-95eb-719f65f484eb" />
+        <div class="absolute flex flex-col items-start justify-center left-[24px] top-[23.5px] w-[calc(100%-48px)] md:w-[400px]">
+          <div class="flex flex-col gap-[8px] items-start w-full">
+            <p class="font-semibold leading-[32px] text-[#241c15] text-[24px] tracking-[-0.25px] w-full">Built for sales conversion</p>
+            <p class="font-normal leading-[28px] text-[#5c4c37] text-[18px] tracking-[-0.5px] w-full">Designed for developers, sales teams, and brokers to guide buyers from exploration to inquiry.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Row 2 -->
+    <div class="flex flex-col md:flex-row gap-[28px] items-start w-full md:h-[298px]" data-a="up">
+
+      <!-- Card C — flex -->
+      <div class="bg-[#f7f7f7] flex-[1_0_0] overflow-clip relative rounded-[8px] w-full h-[298px]">
+        <img alt="" class="absolute" style="right:24px;bottom:26px;width:60px;height:60px;object-fit:contain;" src="https://www.figma.com/api/mcp/asset/1ebadb17-68a2-4be5-95eb-719f65f484eb" />
+        <div class="absolute flex flex-col items-start justify-center left-[24px] top-[24px] w-[calc(100%-48px)] md:w-[319px]">
+          <div class="flex flex-col gap-[8px] items-start w-full">
+            <p class="font-semibold leading-[32px] text-[#241c15] text-[24px] tracking-[-0.25px]">Expert guidance</p>
+            <p class="font-normal leading-[28px] text-[#5c4c37] text-[18px] tracking-[-0.5px] md:w-[385px]">Work with an experienced product team from kickoff to launch-with structured reviews.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card D — wide (672px on desktop) -->
+      <div class="bg-[#f7f7f7] overflow-clip relative rounded-[8px] w-full md:w-[672px] h-[298px] shrink-0">
+        <img alt="" class="absolute" style="left:calc(50% + 261px);top:calc(50% + 61.5px);width:60px;height:60px;object-fit:contain;" src="https://www.figma.com/api/mcp/asset/1ebadb17-68a2-4be5-95eb-719f65f484eb" />
+        <div class="absolute flex flex-col items-start justify-center left-[24px] top-[24px] w-[calc(100%-48px)] md:w-[312px]">
+          <div class="flex flex-col gap-[8px] items-start w-full">
+            <p class="font-semibold leading-[32px] text-[#5c4c37] text-[24px] tracking-[-0.25px] w-full">Scales with your project</p>
+            <p class="font-normal leading-[28px] text-[#241c15] text-[18px] tracking-[-0.5px] w-full">Flexible setup for phases, multiple buildings, and integrations-without rebuilding everything.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     BOOK A DEMO MODAL
+══════════════════════════════════════════ -->
+<div id="demo-overlay" role="dialog" aria-modal="true" aria-labelledby="demo-title">
+  <div id="demo-modal">
+    <button id="demo-close" aria-label="Close">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <div style="margin-bottom:24px;">
+      <p id="demo-title" style="font-size:22px;font-weight:700;color:#241c15;letter-spacing:-0.3px;margin-bottom:6px;">Book a Demo</p>
+      <p style="font-size:14px;color:#5c4c37;letter-spacing:-0.3px;">Tell us about your project and we'll get back to you within 24 hours.</p>
+    </div>
+
+    <form id="demo-form" novalidate style="display:flex;flex-direction:column;gap:16px;">
+      <div>
+        <label class="dm-label" for="dm-name">Full Name</label>
+        <input class="dm-input" id="dm-name" type="text" placeholder="John Smith" required />
+      </div>
+      <div>
+        <label class="dm-label" for="dm-company">Company Name</label>
+        <input class="dm-input" id="dm-company" type="text" placeholder="Your company" required />
+      </div>
+      <div>
+        <label class="dm-label" for="dm-phone">Phone Number</label>
+        <input class="dm-input" id="dm-phone" type="tel" placeholder="+1 000 000 0000" required />
+      </div>
+      <div>
+        <label class="dm-label" for="dm-email">Email Address</label>
+        <input class="dm-input" id="dm-email" type="email" placeholder="you@company.com" required />
+      </div>
+      <button type="submit" style="margin-top:8px;background:#1c604a;color:#fff;border:none;border-radius:8px;padding:14px 24px;font-size:16px;font-weight:600;font-family:inherit;letter-spacing:-0.25px;cursor:pointer;transition:background .18s;" onmouseover="this.style.background='#174f3c'" onmouseout="this.style.background='#1c604a'">
+        Request a Demo
+      </button>
+    </form>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ── Scroll animations ── */
+  const obs = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('vis');
+          obs.unobserve(e.target);
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: '0px 0px -60px 0px' }
+  );
+  document.querySelectorAll('[data-a]').forEach((el) => obs.observe(el));
+
+  /* ── Book a Demo modal ── */
+  const demoOverlay = document.getElementById('demo-overlay');
+  const demoForm    = document.getElementById('demo-form');
+
+  function openDemoModal() {
+    demoOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => document.getElementById('dm-name').focus(), 50);
+  }
+  function closeDemoModal() {
+    demoOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // Trigger on any "Book a demo" link/button
+  document.querySelectorAll('a, button').forEach((el) => {
+    if (el.textContent.trim() === 'Book a demo') {
+      el.addEventListener('click', (e) => { e.preventDefault(); openDemoModal(); });
+    }
+  });
+
+  document.getElementById('demo-close').addEventListener('click', closeDemoModal);
+  demoOverlay.addEventListener('click', (e) => { if (e.target === demoOverlay) closeDemoModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDemoModal(); });
+
+  demoForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const btn = demoForm.querySelector('button[type="submit"]');
+    btn.textContent = 'Sending…';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = '✓ Request sent!';
+      btn.style.background = '#2f926d';
+      setTimeout(() => { closeDemoModal(); demoForm.reset(); btn.textContent = 'Request a Demo'; btn.style.background = '#1c604a'; btn.disabled = false; }, 1800);
+    }, 900);
+  });
+
+  /* ── Header scroll ── */
+  const hdr = document.getElementById('hdr');
+  window.addEventListener('scroll', () => {
+    hdr.classList.toggle('scrolled', window.scrollY > 20);
+  }, { passive: true });
+
+  /* ── Mobile menu ── */
+  const mobToggle = document.getElementById('mob-toggle');
+  const mobMenu   = document.getElementById('mob-menu');
+  let mobOpen = false;
+  mobToggle.addEventListener('click', () => {
+    mobOpen = !mobOpen;
+    mobMenu.classList.toggle('open', mobOpen);
+    mobToggle.setAttribute('aria-expanded', mobOpen);
+  });
+
+  /* ── Chip tab groups ── */
+  document.querySelectorAll('.chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const grp = btn.dataset.group;
+      if (!grp) return;
+      document.querySelectorAll(`.chip[data-group="${grp}"]`).forEach((b) => {
+        b.classList.remove('on');
+      });
+      btn.classList.add('on');
+    });
+  });
+
+  /* ── Accordion (Buyers / Sales sections) ── */
+  document.querySelectorAll('.acc-trig').forEach((trig) => {
+    trig.addEventListener('click', () => {
+      const item    = trig.closest('.acc-item');
+      const section = item.closest('section');
+      const isOpen  = item.classList.contains('open');
+      section.querySelectorAll('.acc-item').forEach((i) => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+
+  /* ── Steps interactive (desktop) ── */
+  (function () {
+    const row    = document.getElementById('steps-row');
+    if (!row) return;
+    const slides = Array.from(row.querySelectorAll('.step-sl'));
+    const CLOSED = 82;
+    const GAP    = 16;
+
+    function applyWidths() {
+      if (window.innerWidth < 768) return;
+      const total   = row.offsetWidth;
+      const openW   = total - (slides.length - 1) * CLOSED - (slides.length - 1) * GAP;
+      slides.forEach(s => {
+        const w = s.classList.contains('is-on') ? openW : CLOSED;
+        s.style.width      = w + 'px';
+        s.style.flexBasis  = w + 'px';
+        s.style.flexGrow   = '0';
+        s.style.flexShrink = '0';
+      });
+    }
+
+    function activate(idx) {
+      slides.forEach((s, i) => {
+        if (i === idx) { s.classList.add('is-on');  s.classList.remove('is-off'); }
+        else           { s.classList.add('is-off'); s.classList.remove('is-on');  }
+      });
+      applyWidths();
+    }
+
+    slides.forEach((s, i) => {
+      s.addEventListener('click', () => { if (s.classList.contains('is-off')) activate(i); });
+    });
+
+    // init
+    applyWidths();
+    window.addEventListener('resize', applyWidths, { passive: true });
+  })();
+
+})();
+</script>
+</body>
+</html>
