@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Figma__get_design_context",
+      "Bash(python3:*)",
+      "mcp__claude_ai_Figma__get_screenshot",
+      "Bash(open:*)",
+      "mcp__claude_ai_Figma__get_metadata",
+      "Bash(git init:*)"
+    ]
+  }
+}
